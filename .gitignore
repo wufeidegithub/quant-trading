@@ -55,6 +55,7 @@ data/cache/*
 # ---------- 回测输出 ----------
 output/reports/*
 output/charts/*
+output/journal/*
 !output/reports/.gitkeep
 !output/charts/.gitkeep
 

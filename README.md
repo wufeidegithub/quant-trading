@@ -35,21 +35,27 @@ quant-trading/
 │   │   └── metrics.py      绩效指标：年化、回撤、夏普
 │   ├── risk/               风控
 │   │   └── position.py     仓位管理
+│   ├── journal/            模拟盘记录表（做T / 龙虎榜，openpyxl 生成 xlsx）
+│   │   ├── common.py       表头样式与辅助函数
+│   │   ├── t_sim.py        做T模拟盘记录表
+│   │   └── lhb_sim.py      龙虎榜模拟盘记录表
 │   └── utils/              通用工具
 │       └── logger.py       日志
 ├── scripts/                自动化脚本
 │   ├── daily_update.py     每日行情更新（可挂定时任务）
-│   └── run_backtest.py     执行回测并出报告
+│   ├── run_backtest.py     执行回测并出报告
+│   └── build_sim_journal.py 生成模拟盘记录表（做T / 龙虎榜）
 ├── data/                   数据落地（不入库，见 .gitignore）
 │   ├── raw/                原始行情
 │   ├── processed/          清洗后数据
 │   └── cache/              临时缓存
 ├── output/                 回测产出
 │   ├── reports/            绩效报告
-│   └── charts/             净值曲线等图表
+│   ├── charts/             净值曲线等图表
+│   └── journal/            模拟盘记录表 xlsx（不入库）
 ├── notebooks/              研究用 Jupyter
-├── tests/                  单元测试
-└── docs/                   策略文档
+├── tests/                  单元测试（含 test_journal.py）
+└── docs/                   策略文档（sim-journal.md 为模拟盘记录表说明）
 ```
 
 ## 快速开始
@@ -68,7 +74,21 @@ python scripts/daily_update.py
 
 # 4. 跑回测
 python scripts/run_backtest.py
+
+# 5. 生成模拟盘记录表（做T / 龙虎榜 → output/journal/）
+python scripts/build_sim_journal.py
 ```
+
+## 模拟盘记录表
+
+`src/journal/` 把“先模拟 20 笔再上真钱”的纪律做成两张可填写的 xlsx：
+
+| 工作簿 | 子表 | 要点 |
+|---|---|---|
+| 做T模拟盘记录表 | 记录表 / 汇总 / 规则（先读） | 正T/反T、价差、手续费（万1）、净盈亏自动算；满 20 次按累计与胜率自动判定“停 / 可小仓试” |
+| 龙虎榜模拟盘记录表 | 交易记录 / 汇总 / 规则（先读） / 示例 | T 日信号 → T+1 是否成交 → 卖出复盘；佣金+印花税+过户费联动参数区；含下拉校验 |
+
+详见 [docs/sim-journal.md](docs/sim-journal.md)。
 
 ## 设计约定
 
